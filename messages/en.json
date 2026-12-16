@@ -2488,6 +2488,8 @@
     "loading": "Loading..."
   },
   "UiPrimitives": {
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
     "close": "Close"
   },
   "GatedButton": {
