@@ -43,7 +43,11 @@
     "menuSettings": "Settings",
     "menuSignOut": "Sign out",
     "clients": "Clients & suppliers",
-    "users": "Users"
+    "users": "Users",
+    "approvals": "Approvals",
+    "purchases": "Purchases",
+    "stock": "Stock",
+    "waitingApprovals": "{count, plural, one {# entry} other {# entries}} waiting for your approval"
   },
   "Header": {
     "dashboard": "Dashboard",
@@ -63,7 +67,11 @@
     "menuSignOut": "Sign out",
     "clients": "Clients & suppliers",
     "users": "Users",
-    "aiAgents": "AI"
+    "aiAgents": "AI",
+    "approvals": "Approvals",
+    "purchases": "Purchases",
+    "stock": "Stock",
+    "entries": "Entry"
   },
   "ModeToggle": {
     "switchMode": "Switch to {mode} mode"
@@ -3070,7 +3078,22 @@
       "adminNeedsLogin": "An admin needs a login. Give this person a login first.",
       "ownerStaysAdmin": "The owner is always an admin. Transfer ownership first.",
       "staffNotInvitable": "This person already has a login or is inactive.",
-      "notAllowed": "You do not have permission to do this."
+      "notAllowed": "You do not have permission to do this.",
+      "missingFields": "Some required details are missing.",
+      "fieldInvalid": "One of the details is not valid. Please check it.",
+      "entryLocked": "This entry can no longer be changed.",
+      "entryChanged": "This entry has changed since you opened it. Please look at it again.",
+      "ownEntry": "You cannot approve your own entry.",
+      "alreadyDecided": "You have already decided on this entry.",
+      "reasonRequired": "Enter a reason.",
+      "stockNegative": "This would take out more coal than there is in stock, so it was not done.",
+      "noChange": "That is the weight already in the system.",
+      "tooManyFiles": "An entry can have up to 20 files.",
+      "correctionOpen": "A correction for this entry is already open.",
+      "adjustmentPending": "An adjustment for this lot is already waiting for approval.",
+      "fileTooLarge": "The file is too large. The limit is 8 MB.",
+      "fileTypeInvalid": "Use a photo (JPG, PNG, WebP) or a PDF.",
+      "uploadFailed": "The file could not be saved. Please try again."
     }
   },
   "Ims": {
@@ -3131,7 +3154,7 @@
       "deliveries_approve": "Approve",
       "deliveries_correct": "Correct",
       "stock_view": "View",
-      "stock_adjust": "Adjust",
+      "stock_adjust": "Adjust, and approve others' adjustments",
       "stock_oversell": "Allow orders above stock",
       "prices_purchase": "See purchase prices",
       "prices_sale": "See sale prices",
@@ -3285,6 +3308,163 @@
         "grades": "Stock is counted separately for each grade.",
         "clients": "You can add suppliers here too.",
         "users": "People who only use WhatsApp just need a phone number."
+      },
+      "waiting": "{count, plural, one {# entry is} other {# entries are}} waiting for your approval",
+      "mine": "Your open entries",
+      "stock": "Stock"
+    },
+    "purchases": {
+      "title": "Purchases",
+      "description": "Coal bought from boats. Stock goes up once a purchase is approved.",
+      "add": "Log purchase",
+      "search": "Search by reference, boat, owner or challan",
+      "statusFilter": "Status",
+      "allStatuses": "All",
+      "empty": "No purchases yet.",
+      "more": "Show more"
+    },
+    "waiting": {
+      "title": "Approvals",
+      "description": "Entries waiting for you. Open one to check it and decide.",
+      "empty": "Nothing is waiting for you."
+    },
+    "stock": {
+      "title": "Stock",
+      "description": "Coal in hand at each location. Each boat's coal is kept as its own lot.",
+      "empty": "No stock yet. It appears here when a purchase is approved.",
+      "pending": "Adjustments waiting for approval",
+      "lotLine": "{ref} · received {date}",
+      "history": "History",
+      "adjust": "Adjust",
+      "adjustTitle": "Adjust {lot}",
+      "adjustDescription": "The system shows {weight} at {location}. Enter the weight you counted. Stock changes once someone approves it.",
+      "counted": "Weight counted",
+      "change": "Change: {change}",
+      "countNeeded": "Enter the weight you counted.",
+      "adjustConfirm": "Send for approval",
+      "adjustSent": "Sent for approval",
+      "historyTitle": "{lot} at {location}",
+      "movement": {
+        "purchase": "Purchase",
+        "reversal": "Taken out by correction",
+        "adjustment": "Adjustment"
+      }
+    },
+    "entry": {
+      "status": {
+        "draft": "Not sent yet",
+        "pending": "Waiting for approval",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "cancelled": "Cancelled",
+        "corrected": "Replaced"
+      },
+      "kind": {
+        "correction": "Correction",
+        "void": "Cancellation",
+        "adjustment": "Adjustment"
+      },
+      "title": {
+        "purchase": "Purchase {ref}",
+        "correction": "Correction {ref}",
+        "void": "Cancellation {ref}",
+        "adjustment": "Stock adjustment {ref}"
+      },
+      "noDetails": "No details yet",
+      "loggedBy": "{name} · {date}",
+      "editTitle": "Change {ref}",
+      "cannotEdit": "This entry cannot be changed now.",
+      "setupFirst": "An admin needs to add at least one location and one coal grade in Settings first.",
+      "choose": "Choose…",
+      "optional": "(optional)",
+      "unit": "Unit",
+      "unitName": {
+        "kg": "kg",
+        "t": "tonnes"
+      },
+      "notANumber": "Enter a number, for example 30,000.",
+      "pricePerTonne": "{label} (₹ per tonne)",
+      "priceKept": "There is a price you cannot see. Leave this empty to keep it.",
+      "priceHidden": "Hidden: you do not have permission to see prices",
+      "fileRefused": "Use photos (JPG, PNG, WebP) or PDFs up to 8 MB.",
+      "removeFile": "Remove {name}",
+      "checkField": "Please check \"{name}\".",
+      "continue": "Continue",
+      "continueHint": "You can check everything before it is sent for approval.",
+      "removedField": "Removed detail",
+      "total": "Total value",
+      "reason": "Reason",
+      "rejectedBy": "Rejected by {name}",
+      "missing": "Still needed before you can send this",
+      "was": "Was: {value}",
+      "corrects": {
+        "open": "This replaces <link>{ref}</link> once it is approved.",
+        "done": "This replaced <link>{ref}</link>."
+      },
+      "voids": {
+        "open": "This cancels <link>{ref}</link> and takes its coal out of stock once it is approved.",
+        "done": "This cancelled <link>{ref}</link> and took its coal out of stock."
+      },
+      "correctionWaiting": "A correction is waiting for approval: <link>{ref}</link>.",
+      "correctedBy": "This was replaced by <link>{ref}</link>.",
+      "warningTitle": "Please check",
+      "warning": {
+        "duplicate_challan": "The same challan number is on {refs}.",
+        "duplicate_file": "The same photo or file is on {refs}.",
+        "net_weight": "Gross weight minus tare weight does not match the weight."
+      },
+      "files": "Photos and documents",
+      "filesHidden": "{count, plural, one {# file is} other {# files are}} hidden, because it may show prices you do not have permission to see.",
+      "action": {
+        "submit": "Correct, send for approval",
+        "edit": "Change details",
+        "approve": "Approve",
+        "reject": "Reject",
+        "withdraw": "Take back to change",
+        "correct": "Correct a mistake",
+        "void": "Cancel this purchase",
+        "cancel": "Cancel entry"
+      },
+      "done": {
+        "submit": "Sent",
+        "approve": "Approved",
+        "approvePartly": "Your approval is saved. More approvals are needed.",
+        "reject": "Rejected",
+        "withdraw": "Taken back. Change it and send it again.",
+        "cancel": "Cancelled"
+      },
+      "cancelConfirm": "Cancel {ref}? It will not be used.",
+      "dialog": {
+        "reject": {
+          "title": "Reject {ref}",
+          "description": "The person who logged it will see your reason and can fix it.",
+          "confirm": "Reject"
+        },
+        "correct": {
+          "title": "Correct {ref}",
+          "description": "You will change a copy. The approved entry stays as it is until the copy is approved.",
+          "confirm": "Continue"
+        },
+        "void": {
+          "title": "Cancel {ref}",
+          "description": "For a purchase that should not exist, such as one logged twice. Its coal leaves stock once this is approved.",
+          "confirm": "Send for approval"
+        }
+      },
+      "history": "History",
+      "event": {
+        "logged": "Logged by {name}, {date}",
+        "approved": "Approved by {name}, {date}",
+        "rejected": "Rejected by {name}, {date}",
+        "waiting": "{done} of {needed} approvals given"
+      },
+      "adjust": {
+        "location": "Location",
+        "grade": "Coal grade",
+        "lot": "Lot",
+        "system": "System weight",
+        "counted": "Weight counted",
+        "change": "Change"
       }
     }
   }

@@ -24,6 +24,8 @@ Your earlier answers could be read more than one way, or the choices are costly 
 | 9 | Can one truck carry coal for two clients or of two grades? | No, one truck trip has one client and one grade | Phase 3 | |
 | 10 | What happens if a client rejects coal or accepts only part of a truck? | The accepted weight is delivered; the rest is returned to a chosen location | Phase 3 | |
 | 11 | Are transport costs and truck owners tracked? | No, only truck and driver details | Phase 6 | |
+| 20 | Is the purchase price per tonne, or for the whole lot? | Per tonne; the total is calculated from the weight | Phase 2 | |
+| 21 | Who can approve a stock adjustment? | Anyone else who may adjust stock, or an admin | Phase 2 | |
 
 ## WhatsApp and AI
 

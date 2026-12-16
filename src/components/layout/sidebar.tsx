@@ -8,17 +8,21 @@ import type { Permission } from "@/lib/ims/permissions";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/hooks/use-auth";
 import { useTotalUnread } from "@/hooks/use-total-unread";
+import { useWaitingCount } from "@/hooks/use-waiting-count";
 import { useUnreadNotifications } from "@/hooks/use-unread-notifications";
 import {
   Bell,
   Bot,
+  Boxes,
   Building2,
+  CheckCheck,
   Crown,
   LayoutDashboard,
   LogOut,
   MessageSquare,
   Settings,
   Shield,
+  Ship,
   User,
   UserCog,
   Users,
@@ -92,6 +96,14 @@ interface NavItem {
 
 const navItems: NavItem[] = [
   { href: "/dashboard", labelKey: "dashboard", icon: LayoutDashboard },
+  { href: "/approvals", labelKey: "approvals", icon: CheckCheck, needs: ["purchases.approve", "stock.adjust"] },
+  {
+    href: "/purchases",
+    labelKey: "purchases",
+    icon: Ship,
+    needs: ["purchases.view", "purchases.log", "purchases.approve", "purchases.correct"],
+  },
+  { href: "/stock", labelKey: "stock", icon: Boxes, needs: ["stock.view", "stock.adjust"] },
   { href: "/inbox", labelKey: "inbox", icon: MessageSquare, needs: ["chats.view_all"] },
   { href: "/notifications", labelKey: "notifications", icon: Bell },
   { href: "/clients", labelKey: "clients", icon: Building2, needs: ["parties.view", "parties.edit"] },
@@ -120,6 +132,7 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
     !needs || (needs === "admin" ? isAdmin : needs.some((p) => can(p)));
   const totalUnread = useTotalUnread();
   const unreadNotifications = useUnreadNotifications();
+  const waitingCount = useWaitingCount();
   // Only surface the account-name strip when it actually carries
   // information. A solo user's personal account is named after them
   // (the 017 signup trigger seeds it from `full_name`), so showing it
@@ -253,6 +266,14 @@ export function Sidebar({ open = false, onClose }: SidebarProps) {
                       >
                         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
                         <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                      </span>
+                    )}
+                    {item.href === "/approvals" && waitingCount > 0 && (
+                      <span
+                        aria-label={t("waitingApprovals", { count: waitingCount })}
+                        className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[10px] font-semibold text-primary-foreground"
+                      >
+                        {waitingCount > 99 ? "99+" : waitingCount}
                       </span>
                     )}
                     {showNotificationBadge && (

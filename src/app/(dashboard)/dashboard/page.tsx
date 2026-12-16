@@ -5,9 +5,13 @@ import Link from 'next/link';
 import { CheckCircle2, ChevronRight, Circle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
+import { EntryList } from '@/components/ims/entry-list';
 import { useImsAccess } from '@/hooks/use-ims-access';
 import { imsFetch } from '@/lib/ims/client';
+import type { EntrySummary, StockRow } from '@/lib/ims/entry-types';
+import { formatWeight } from '@/lib/ims/format';
 import { PERMISSION_GROUPS, permissionMessageKey } from '@/lib/ims/permissions';
+import { groupStock } from '@/lib/ims/stock';
 import type { ListItem, StaffMember } from '@/lib/ims/types';
 
 const STEPS = [
@@ -19,7 +23,6 @@ const STEPS = [
 
 type StepId = (typeof STEPS)[number]['id'];
 
-/** Until stock arrives in phase 2: setup steps for admins, own access for everyone else. */
 export default function DashboardPage() {
   const t = useTranslations('Ims.home');
   const { access, loading, isAdmin } = useImsAccess();
@@ -34,11 +37,75 @@ export default function DashboardPage() {
         <p className="mt-2 text-sm text-muted-foreground">{t('accessFailed')}</p>
       ) : !access.is_active ? (
         <p className="mt-2 text-sm text-muted-foreground">{t('deactivated')}</p>
-      ) : isAdmin ? (
-        <SetupSteps />
       ) : (
-        <MyPermissions />
+        <>
+          <Overview />
+          {isAdmin ? <SetupSteps /> : <MyPermissions />}
+        </>
       )}
+    </div>
+  );
+}
+
+interface HomeData {
+  waiting: number;
+  mine: EntrySummary[];
+  /** Null when this person may not see stock. */
+  stock: StockRow[] | null;
+}
+
+function Overview() {
+  const t = useTranslations('Ims.home');
+  const [data, setData] = useState<HomeData | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    imsFetch<HomeData>('/api/ims/home')
+      .then((r) => {
+        if (!cancelled) setData(r);
+      })
+      .catch((err) => console.error('[dashboard] overview failed:', err));
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!data) return null;
+  return (
+    <div className="mt-6 space-y-6">
+      {data.waiting > 0 ? (
+        <Link
+          href="/approvals"
+          className="flex items-center gap-3 rounded-lg border border-primary/40 bg-primary/10 px-4 py-3 text-sm font-medium text-foreground hover:bg-primary/15"
+        >
+          <span className="flex-1">{t('waiting', { count: data.waiting })}</span>
+          <ChevronRight className="size-4" aria-hidden />
+        </Link>
+      ) : null}
+      {data.mine.length > 0 ? (
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold text-foreground">{t('mine')}</h2>
+          <EntryList items={data.mine} />
+        </section>
+      ) : null}
+      {data.stock && data.stock.length > 0 ? (
+        <section className="space-y-2">
+          <h2 className="text-sm font-semibold text-foreground">{t('stock')}</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {groupStock(data.stock).map((location) => (
+              <li key={location.id}>
+                <Link href="/stock" className="block rounded-lg border border-border bg-card px-4 py-3 hover:bg-muted">
+                  <span className="block text-sm text-muted-foreground">{location.name}</span>
+                  <span className="block font-semibold text-foreground">{formatWeight(location.total)}</span>
+                  <span className="mt-1 block text-xs text-muted-foreground">
+                    {location.grades.map((g) => `${g.name}: ${formatWeight(g.total)}`).join(' · ')}
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -66,14 +133,16 @@ function SetupSteps() {
     };
   }, []);
 
+  // Nothing to show once everything is set up.
+  if (!done || STEPS.every(({ id }) => done[id])) return null;
   return (
     <>
-      <p className="mt-2 text-sm text-muted-foreground">{t('setupIntro')}</p>
+      <p className="mt-6 text-sm text-muted-foreground">{t('setupIntro')}</p>
       <ul className="mt-6 divide-y divide-border rounded-lg border border-border bg-card">
         {STEPS.map(({ id, href }) => (
           <li key={id}>
             <Link href={href} className="flex items-center gap-3 px-4 py-4 hover:bg-muted">
-              {done?.[id] ? (
+              {done[id] ? (
                 <CheckCircle2 className="size-5 shrink-0 text-primary" aria-label={t('done')} />
               ) : (
                 <Circle className="size-5 shrink-0 text-muted-foreground" aria-hidden />
@@ -105,8 +174,8 @@ function MyPermissions() {
   }
   return (
     <>
-      <p className="mt-2 text-sm text-muted-foreground">{t('yourPermissions')}</p>
-      <dl className="mt-6 divide-y divide-border rounded-lg border border-border bg-card">
+      <p className="mt-8 text-sm text-muted-foreground">{t('yourPermissions')}</p>
+      <dl className="mt-3 divide-y divide-border rounded-lg border border-border bg-card">
         {groups.map((g) => (
           <div key={g.id} className="px-4 py-3">
             <dt className="text-sm font-medium text-foreground">{tg(g.id)}</dt>

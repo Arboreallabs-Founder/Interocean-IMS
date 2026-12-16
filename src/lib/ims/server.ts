@@ -105,21 +105,36 @@ const KNOWN_REFUSALS: [string, string, number][] = [
   ['ims_owner_stays_admin', 'ownerStaysAdmin', 409],
   ['ims_staff_reachable', 'phoneOrLoginRequired', 400],
   ['idx_ims_staff_active_phone', 'phoneTaken', 409],
+  ['ims_missing_fields', 'missingFields', 409],
+  ['ims_field_invalid', 'fieldInvalid', 400],
+  ['ims_entry_locked', 'entryLocked', 409],
+  ['ims_entry_changed', 'entryChanged', 409],
+  ['ims_own_entry', 'ownEntry', 403],
+  ['ims_already_decided', 'alreadyDecided', 409],
+  ['ims_reason_required', 'reasonRequired', 400],
+  ['ims_stock_negative', 'stockNegative', 409],
+  ['ims_no_change', 'noChange', 400],
+  ['ims_too_many_files', 'tooManyFiles', 400],
+  ['idx_ims_one_open_correction', 'correctionOpen', 409],
+  ['idx_ims_one_pending_adjustment', 'adjustmentPending', 409],
 ];
 
 export function imsErrorResponse(err: unknown): NextResponse {
-  const reply = (key: string, status: number) =>
-    NextResponse.json({ error: t(key) }, { status });
+  // `field` is the key of the detail at fault, so the form can point at it.
+  const reply = (key: string, status: number, field?: string) =>
+    NextResponse.json({ error: t(key), ...(field ? { field } : {}) }, { status });
 
   if (err instanceof BadRequestError) return reply(`ims.${err.message}`, 400);
   if (err instanceof NotFoundError) return reply('common.notFound', 404);
   if (err instanceof DatabaseError) {
     const known = KNOWN_REFUSALS.find(([text]) => err.message.includes(text));
-    if (known) return reply(`ims.${known[1]}`, known[2]);
+    if (known) {
+      return reply(`ims.${known[1]}`, known[2], err.message.match(/ims_field_invalid:([a-z0-9_]+)/)?.[1]);
+    }
     if (err.code === '23505') return reply('ims.nameTaken', 409);
     if (err.code === '42501') return reply('ims.notAllowed', 403);
     if (err.code === 'P0002') return reply('common.notFound', 404);
-    if (err.code?.startsWith('23')) return reply('ims.invalidRequest', 400);
+    if (err.code?.startsWith('22') || err.code?.startsWith('23')) return reply('ims.invalidRequest', 400);
   }
   return toErrorResponse(err);
 }

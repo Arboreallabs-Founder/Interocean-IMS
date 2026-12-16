@@ -1,6 +1,6 @@
 # PRD: Coal inventory and approvals on WhatsApp
 
-**Status:** Approved; phase 1 built, not yet run on the live database · **Date:** 16 December 2026 · **Open decisions:** [questions.md](questions.md)
+**Status:** Approved; phases 1 and 2 built · **Date:** 16 December 2026 · **Open decisions:** [questions.md](questions.md)
 
 Items marked **(A)** are assumptions. Each one is listed in questions.md and can be changed.
 
